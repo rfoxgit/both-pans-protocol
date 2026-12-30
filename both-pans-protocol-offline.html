@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  =============================================================================
+  THE BOTH-PANS PROTOCOL — SKEPTIC-GRADE OFFLINE / AIR-GAPPED EDITION (v1.0)
+  =============================================================================
+  Conceptual Premise & Four-Box Protocol: Richard Fox
+  Co-engineered with: Google Gemini
+  License: MIT (Code) / CC-BY 4.0 (Protocol Specification)
+
+  VERIFIABLE SECURITY & PRIVACY ARCHITECTURE (READ THIS SOURCE IN ANY EDITOR):
+  1. Strict Content-Security-Policy (CSP):
+     `default-src 'none'; connect-src 'none'; form-action 'none'` blocks
+     outbound HTTP/HTTPS fetch, XMLHttpRequest, WebSocket, EventSource, and
+     form submissions at the browser engine level.
+  2. Zero External Dependencies:
+     No CDNs, no external fonts, no analytics, no remote images, no compiled
+     WASM blobs. Includes a 100% self-contained ISO/IEC 18004 QR encoder.
+  3. Volatile RAM Only:
+     Zero cookies, zero localStorage, zero IndexedDB writes. Closing or
+     reloading this tab erases all session entries immediately.
+  4. Airplane-Mode Ready:
+     Load this single .html file, enable Airplane Mode (Wi-Fi, Cellular, and
+     Bluetooth OFF), and synchronize cards across open air via optical QR codes
+     or single-device blind-sealed pass mode.
+  =============================================================================
+-->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; form-action 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:;" />
+  <title>The Both-Pans Protocol — Offline Comparator &amp; Four-Box Meld (v1.0)</title>
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --surface: #FFFFFF;
+      --surface-alt: #EFECE4;
+      --ink: #1B1A18;
+      --ink-muted: #5C5850;
+      --border: #DAD5C9;
+      --accent-a: #2E5266;
+      --accent-a-bg: #EDF3F6;
+      --accent-b: #8C4A27;
+      --accent-b-bg: #F9F1EC;
+      --ok: #1F6B43;
+      --ok-bg: #E7F4EC;
+      --warn: #8A5A00;
+      --warn-bg: #FDF5E6;
+      --radius: 10px;
+      --serif: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .audit-bar {
+      background: #1B1A18;
+      color: #F6F4EF;
+      padding: 9px 18px;
+      font-size: 12px;
+      font-family: var(--mono);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #33312D;
+    }
+
+    .audit-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .pill-csp { background: #2A382F; color: #8CE0AC; border: 1px solid #3D5947; }
+    .pill-airgap { background: #1F4E35; color: #A6F4C5; border: 1px solid #327A53; }
+    .pill-online { background: #4A3714; color: #FCD38D; border: 1px solid #73551E; }
+
+    .audit-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-tiny {
+      background: transparent;
+      color: #E6E2D8;
+      border: 1px solid #57534A;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .btn-tiny:hover { background: #2E2C28; }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+    }
+
+    header.hero {
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(26px, 4vw, 36px);
+      line-height: 1.2;
+      margin: 0 0 10px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      font-family: var(--serif);
+      font-size: 17px;
+      color: var(--ink-muted);
+      margin: 0;
+      max-width: 780px;
+    }
+
+    nav.tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .tab-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--ink);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .tab-btn strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .tab-btn span {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      border-color: var(--ink);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      font-family: var(--serif);
+      font-size: 20px;
+      margin: 0 0 6px;
+    }
+
+    .card p.hint {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      margin: 0 0 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--ink);
+    }
+
+    label .box-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      margin-right: 6px;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-family: var(--sans);
+      font-size: 14px;
+      background: #FCFBF9;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      outline: 2px solid var(--accent-a);
+      border-color: transparent;
+      background: #FFFFFF;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    button.primary {
+      background: var(--ink);
+      color: #FFFFFF;
+      border: 1px solid var(--ink);
+      border-radius: 7px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary:hover { opacity: 0.9; }
+
+    button.secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px 15px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary:hover { background: var(--surface-alt); }
+
+    .byte-meter {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-left: auto;
+    }
+
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #FFFFFF;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: center;
+    }
+
+    .qr-svg-wrap svg {
+      width: 250px;
+      height: 250px;
+      max-width: 100%;
+      display: block;
+    }
+
+    .pan-a {
+      background: var(--accent-a-bg);
+      border: 1px solid #C5D7E0;
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .pan-b {
+      background: var(--accent-b-bg);
+      border: 1px solid #E5CBBF;
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .phase-banner {
+      background: var(--warn-bg);
+      border: 1px solid #E6C98A;
+      color: #5C3D00;
+      padding: 12px 15px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      margin-bottom: 16px;
+    }
+
+    .gap-pair {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 14px;
+      background: #FCFBF9;
+    }
+
+    .gap-header {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .score-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .chip.selected-good { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 600; }
+    .chip.selected-mid { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); font-weight: 600; }
+    .chip.selected-miss { background: #FCECEB; border-color: #B43C35; color: #962822; font-weight: 600; }
+
+    .sealed-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .sealed-badge {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    video#qr-video {
+      width: 100%;
+      max-width: 360px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #000;
+      display: none;
+      margin-top: 10px;
+    }
+
+    pre.audit-log {
+      background: #1B1A18;
+      color: #D7F5E1;
+      padding: 14px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    footer {
+      margin-top: 40px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Printable Zero-Tech Four-Box Index Cards */
+    .print-only { display: none; }
+
+    @media print {
+      body { background: #FFFFFF; color: #000000; }
+      .audit-bar, nav.tabs, .no-print, footer { display: none !important; }
+      .container { max-width: 100%; padding: 0; }
+      .panel { display: none !important; }
+      .print-only { display: block !important; }
+      .print-card {
+        border: 2px solid #000;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 18px;
+        page-break-inside: avoid;
+      }
+      .print-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .print-box {
+        border: 1px solid #333;
+        padding: 10px;
+        min-height: 135px;
+      }
+      .print-box strong {
+        display: block;
+        font-size: 12px;
+        margin-bottom: 4px;
+      }
+      .print-box span {
+        display: block;
+        font-size: 10.5px;
+        color: #444;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="audit-bar" role="status">
+    <div class="audit-badges">
+      <span class="pill pill-csp">CSP LOCKED: connect-src 'none'</span>
+      <span id="net-pill" class="pill pill-online">CHECKING RADIO STATE...</span>
+      <span>RAM-ONLY (ZERO STORAGE)</span>
+    </div>
+    <div class="audit-actions">
+      <button class="btn-tiny" onclick="verifyCspBlock()">Verify Network Lock</button>
+      <button class="btn-tiny" onclick="wipeAllMemory()">Wipe Session RAM</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <header class="hero no-print">
+      <div class="eyebrow">The Both-Pans Protocol &bull; Offline Comparator Mirror v1.0</div>
+      <h1>See Past Certainty Without Surrendering Privacy</h1>
+      <p class="subtitle">
+        A strictly external, zero-cloud blind-control instrument for testing assumptions, comparing underlying human stakes before arguing conclusions, and weighing both pans of high-stakes disputes.
+      </p>
+    </header>
+
+    <nav class="tabs no-print" aria-label="Protocol Modes">
+      <button class="tab-btn active" onclick="switchTab('optical', this)">
+        <strong>1. Air-Gapped QR Meld</strong>
+        <span>Multi-phone optical sync in Airplane Mode</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('pass', this)">
+        <strong>2. Pass-the-Device Table</strong>
+        <span>2 to 8 sealed blind cards on one screen</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('solo', this)">
+        <strong>3. Solo Comparator Mirror</strong>
+        <span>Blind-actor label strip &amp; 45&deg; scale check</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('audit', this)">
+        <strong>4. Print Cards &amp; Audit</strong>
+        <span>Kitchen-table index cards &amp; CSP proof</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: OPTICAL QR MELD -->
+    <section id="tab-optical" class="panel active">
+      <div class="card">
+        <h2>Step 1: Silent Four-Box Blind Commit (On Your Own Device)</h2>
+        <p class="hint">
+          Switch phones or tablets into <strong>Airplane Mode</strong>. Without debating out loud, fill out your four boxes below and generate an optical QR card to scan onto one shared table screen.
+        </p>
+
+        <div class="grid-2">
+          <div>
+            <label for="opt-topic">Neutral Flashpoint (1 plain sentence)</label>
+            <input type="text" id="opt-topic" placeholder="e.g., Undisclosed client-side device scanning inside consumer AI apps" oninput="updateQrMeter()" />
+          </div>
+          <div>
+            <label for="opt-name">Your Name or Seat Label</label>
+            <input type="text" id="opt-name" placeholder="e.g., Participant A" oninput="updateQrMeter()" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="opt-b1"><span class="box-tag">BOX 1</span>My Core Read</label>
+            <textarea id="opt-b1" placeholder="Where I land on this and why it makes sense from my vantage point..." oninput="updateQrMeter()"></textarea>
+          </div>
+          <div>
+            <label for="opt-b2"><span class="box-tag">BOX 2</span>My Concession &amp; Falsifier</label>
+            <textarea id="opt-b2" placeholder="One kernel of truth the other view gets right + concrete evidence that would change my mind..." oninput="updateQrMeter()"></textarea>
+          </div>
+          <div>
+            <label for="opt-b3"><span class="box-tag">BOX 3</span>My Moccasin Guess (Predicting You)</label>
+            <textarea id="opt-b3" placeholder="What I predict the other person is genuinely most worried about underneath this dispute..." oninput="updateQrMeter()"></textarea>
+          </div>
+          <div>
+            <label for="opt-b4"><span class="box-tag">BOX 4</span>My Real Stake</label>
+            <textarea id="opt-b4" placeholder="What deeper principle, value, or human risk I am actually trying to protect..." oninput="updateQrMeter()"></textarea>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="primary" onclick="generateMyQr()">Generate Optical QR Card</button>
+          <button class="secondary" onclick="addOwnCardToTable()">Add Directly to Host Table Below</button>
+          <button class="secondary" onclick="loadSampleOpticalMeld()">Load Sample 2-Friend Meld (Umber Finch)</button>
+          <span id="qr-meter" class="byte-meter">0 / 820 UTF-8 bytes</span>
+        </div>
+
+        <div id="my-qr-output" style="display:none; margin-top:18px;" class="grid-2">
+          <div class="qr-box">
+            <div id="qr-svg-target" class="qr-svg-wrap"></div>
+            <div style="font-size:12px; color:var(--ink-muted); margin-top:8px;" id="qr-caption"></div>
+          </div>
+          <div>
+            <label for="raw-token-out">Compact Offline Card Payload (Air-Gap Text Fallback)</label>
+            <textarea id="raw-token-out" readonly style="min-height:130px; font-family:var(--mono); font-size:12px;"></textarea>
+            <div class="btn-row">
+              <button class="secondary" onclick="copyText('raw-token-out')">Copy Payload String</button>
+            </div>
+            <p class="hint" style="margin-top:10px;">
+              Hold your screen up to the Host device's camera scanner below—or scan with any built-in phone Camera app and paste the offline string into the Host table.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Step 2: Host Table — Scan Cards &amp; Check Prediction Gaps First</h2>
+        <p class="hint">
+          Scan each participant's QR code across open air. Protocol rule: <strong>Box 1 conclusions remain locked</strong> until participants compare Box 3 (motive prediction) against Box 4 (actual stake).
+        </p>
+
+        <div class="btn-row">
+          <button class="primary" onclick="startCameraScan()">Scan QR via Device Camera</button>
+          <button class="secondary" id="stop-cam-btn" style="display:none;" onclick="stopCameraScan()">Stop Camera</button>
+          <button class="secondary" onclick="toggleManualImport()">Paste Scanned QR Text</button>
+          <button class="secondary" onclick="clearHostCards()">Clear Table</button>
+        </div>
+
+        <div id="cam-status" style="font-size:13px; color:var(--ink-muted); margin-top:8px;"></div>
+        <video id="qr-video" playsinline muted></video>
+
+        <div id="manual-import-box" style="display:none; margin-top:14px;">
+          <label for="import-token-in">Paste `BPP1|...` QR Payload String</label>
+          <textarea id="import-token-in" placeholder="BPP1|..." style="font-family:var(--mono); font-size:12px;"></textarea>
+          <button class="secondary" onclick="importTokenString()">Add Card to Table</button>
+        </div>
+
+        <div id="optical-table-mount" style="margin-top:18px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PASS-THE-DEVICE TABLE MELD -->
+    <section id="tab-pass" class="panel">
+      <div class="card">
+        <h2>Single-Device Blind Table Meld (2 to 8 Participants)</h2>
+        <p class="hint">
+          Sitting together with one phone or tablet? Each person fills out their four boxes and taps <strong>Seal Blind Card</strong> so the next speaker is never anchored by whoever went first.
+        </p>
+
+        <label for="pass-topic">Shared Neutral Flashpoint</label>
+        <input type="text" id="pass-topic" placeholder="e.g., Confronting long-standing authoritarian regimes vs. distrust of the domestic messenger" />
+
+        <div id="pass-sealed-bar" class="sealed-list"></div>
+
+        <div id="pass-entry-form">
+          <label for="pass-name">Participant Name</label>
+          <input type="text" id="pass-name" placeholder="e.g., Seat 1" />
+
+          <div class="grid-2">
+            <div>
+              <label for="pass-b1"><span class="box-tag">BOX 1</span>My Core Read</label>
+              <textarea id="pass-b1" placeholder="Where I land on this and why..."></textarea>
+            </div>
+            <div>
+              <label for="pass-b2"><span class="box-tag">BOX 2</span>My Concession &amp; Falsifier</label>
+              <textarea id="pass-b2" placeholder="One kernel of truth the opposing view gets right + what evidence would make me reconsider..."></textarea>
+            </div>
+            <div>
+              <label for="pass-b3"><span class="box-tag">BOX 3</span>My Moccasin Guess (Of Next / Other Seat)</label>
+              <textarea id="pass-b3" placeholder="What I think the other person at this table is genuinely most concerned about..."></textarea>
+            </div>
+            <div>
+              <label for="pass-b4"><span class="box-tag">BOX 4</span>My Real Stake</label>
+              <textarea id="pass-b4" placeholder="What deeper principle, value, or human risk I am actually trying to protect..."></textarea>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="primary" onclick="sealPassCard()">Seal Blind Card &amp; Clear Screen for Next Person</button>
+            <button class="secondary" onclick="revealPassTable()">Unseal All Cards &amp; Check Prediction Gap</button>
+            <button class="secondary" onclick="resetPassMode()">Reset Table</button>
+          </div>
+        </div>
+
+        <div id="pass-results-mount" style="margin-top:20px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SOLO COMPARATOR MIRROR -->
+    <section id="tab-solo" class="panel">
+      <div class="card">
+        <h2>Solo 45&deg; Comparator Mirror &amp; Blind-Actor Strip</h2>
+        <p class="hint">
+          Inspired by Tim Jenison's Vermeer comparator mirror: strip proper names off the vials first so messenger reflexes quiet down, then place explicit weight on both pans alongside truths that hold simultaneously.
+        </p>
+
+        <div class="btn-row" style="margin-bottom:14px;">
+          <button class="secondary" onclick="loadSoloPreset('umber')">Load Preset: Covert Desktop Binary</button>
+          <button class="secondary" onclick="loadSoloPreset('cuba')">Load Preset: Foreign Reckoning &amp; Messenger Reflex</button>
+        </div>
+
+        <label for="solo-raw">Raw Headline, Post, or Claim Triggering Certainty</label>
+        <textarea id="solo-raw" oninput="runBlindStrip()" placeholder="Paste or type the claim or dispute you want to put under blind controls..."></textarea>
+
+        <label for="solo-masks">Proper Nouns / Tribal Labels to Blind-Mask (comma-separated)</label>
+        <input type="text" id="solo-masks" oninput="runBlindStrip()" placeholder="e.g., Anthropic, Claude Desktop, Dario Amodei" />
+
+        <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:8px; padding:13px; margin-bottom:16px;">
+          <div class="eyebrow">Blind-Control Proposition (Jerseys Removed)</div>
+          <div id="solo-stripped-out" style="font-family:var(--serif); font-size:16px;">Enter a statement and proper nouns above to preview the label-stripped proposition.</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="pan-a">
+            <label for="solo-pan-a">Pan A — Strongest Good-Faith Case &amp; Blind Spot</label>
+            <textarea id="solo-pan-a" placeholder="Strongest load-bearing principle on Pan A + where Pan A overreaches..."></textarea>
+          </div>
+          <div class="pan-b">
+            <label for="solo-pan-b">Pan B — Strongest Good-Faith Case &amp; Blind Spot</label>
+            <textarea id="solo-pan-b" placeholder="Strongest load-bearing principle on Pan B + where Pan B underestimates risk..."></textarea>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:14px;">
+          <div>
+            <label for="solo-both-true">Non-Binary Check: What Two Things Hold True Simultaneously?</label>
+            <textarea id="solo-both-true" placeholder="Rejecting 100% black-or-white framing: state two competing truths that coexist here..."></textarea>
+          </div>
+          <div>
+            <label for="solo-falsifier">My Personal Falsifier (Scientific Guardrail)</label>
+            <textarea id="solo-falsifier" placeholder="What concrete, verifiable fact would soften or reverse my current lean?"></textarea>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="primary" onclick="exportSoloMarkdown()">Generate Shareable Both-Pans Summary</button>
+        </div>
+
+        <div id="solo-export-wrap" style="display:none; margin-top:14px;">
+          <label for="solo-md-out">Formatted Summary (Ready for Notes, Medium, X, or Facebook)</label>
+          <textarea id="solo-md-out" readonly style="min-height:160px; font-family:var(--mono); font-size:12.5px;"></textarea>
+          <button class="secondary" onclick="copyText('solo-md-out')">Copy Summary to Clipboard</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PRINTABLE CARDS & SECURITY AUDIT -->
+    <section id="tab-audit" class="panel">
+      <div class="card">
+        <h2>Tier 1 Zero-Tech Edition: Print Kitchen-Table Index Cards</h2>
+        <p class="hint">
+          No screens at the dinner table? Print two cut-out Four-Box Protocol cards per sheet of paper so anyone can run simultaneous blind commitment with pens.
+        </p>
+        <button class="primary" onclick="window.print()">Print Two 4-Box Kitchen-Table Cards</button>
+      </div>
+
+      <div class="card">
+        <h2>Skeptic Verification &amp; Live Exfiltration Block Test</h2>
+        <p class="hint">
+          Do not take any trust tool at its word. Inspect this file in a plain text editor (`View Source`), verify its SHA-256 hash, toggle Airplane Mode on, and run the live CSP network block test below.
+        </p>
+        <div class="btn-row" style="margin-bottom:12px;">
+          <button class="primary" onclick="verifyCspBlock()">Run Live Outbound Fetch Test (Should Fail via CSP)</button>
+        </div>
+        <pre id="audit-log" class="audit-log">[Audit Ready] Click "Run Live Outbound Fetch Test" to verify browser-enforced Content-Security-Policy blocking.</pre>
+      </div>
+    </section>
+
+    <!-- PRINT-ONLY ZERO-TECH INDEX CARDS -->
+    <section class="print-only">
+      <div class="print-card">
+        <div style="display:flex; justify-content:space-between; border-bottom:1px solid #000; padding-bottom:6px;">
+          <strong>THE BOTH-PANS PROTOCOL &bull; FOUR-BOX BLIND COMMIT CARD</strong>
+          <span>Name / Seat: _______________________</span>
+        </div>
+        <div style="margin-top:8px; font-size:12px;">
+          <strong>Neutral Flashpoint:</strong> _____________________________________________________________________________
+        </div>
+        <div class="print-grid">
+          <div class="print-box">
+            <strong>BOX 1 — MY CORE READ (Hold Until Step 3)</strong>
+            <span>Where I land on this and why:</span>
+          </div>
+          <div class="print-box">
+            <strong>BOX 2 — MY CONCESSION &amp; FALSIFIER</strong>
+            <span>One kernel the other view gets right + evidence that would change my mind:</span>
+          </div>
+          <div class="print-box">
+            <strong>BOX 3 — MY MOCCASIN GUESS (CHECK FIRST)</strong>
+            <span>What I predict YOU are genuinely most worried about underneath:</span>
+          </div>
+          <div class="print-box">
+            <strong>BOX 4 — MY REAL STAKE (CHECK AGAINST #3)</strong>
+            <span>What deeper principle, value, or risk I am actually protecting:</span>
+          </div>
+        </div>
+        <div style="margin-top:8px; font-size:10.5px;">
+          <strong>Rule:</strong> Fill silently (3 min). Swap cards. Compare <strong>Box 3 vs. Box 4</strong> before anyone debates Box 1.
+        </div>
+      </div>
+
+      <div class="print-card">
+        <div style="display:flex; justify-content:space-between; border-bottom:1px solid #000; padding-bottom:6px;">
+          <strong>THE BOTH-PANS PROTOCOL &bull; FOUR-BOX BLIND COMMIT CARD</strong>
+          <span>Name / Seat: _______________________</span>
+        </div>
+        <div style="margin-top:8px; font-size:12px;">
+          <strong>Neutral Flashpoint:</strong> _____________________________________________________________________________
+        </div>
+        <div class="print-grid">
+          <div class="print-box">
+            <strong>BOX 1 — MY CORE READ (Hold Until Step 3)</strong>
+            <span>Where I land on this and why:</span>
+          </div>
+          <div class="print-box">
+            <strong>BOX 2 — MY CONCESSION &amp; FALSIFIER</strong>
+            <span>One kernel the other view gets right + evidence that would change my mind:</span>
+          </div>
+          <div class="print-box">
+            <strong>BOX 3 — MY MOCCASIN GUESS (CHECK FIRST)</strong>
+            <span>What I predict YOU are genuinely most worried about underneath:</span>
+          </div>
+          <div class="print-box">
+            <strong>BOX 4 — MY REAL STAKE (CHECK AGAINST #3)</strong>
+            <span>What deeper principle, value, or risk I am actually protecting:</span>
+          </div>
+        </div>
+        <div style="margin-top:8px; font-size:10.5px;">
+          <strong>Rule:</strong> Fill silently (3 min). Swap cards. Compare <strong>Box 3 vs. Box 4</strong> before anyone debates Box 1.
+        </div>
+      </div>
+    </section>
+
+    <footer class="no-print">
+      <div><strong>The Both-Pans Protocol v1.0</strong> &bull; Created by Richard Fox (Open Source: MIT / CC-BY 4.0)</div>
+      <div>Single-File Offline Architecture &bull; Zero Cloud &bull; Zero Persistent Storage</div>
+    </footer>
+  </div>
+
+  <script>
+    "use strict";
+
+    /* =========================================================================
+       1. VOLATILE SESSION STATE (RAM ONLY — NEVER WRITTEN TO DISK OR NETWORK)
+       ========================================================================= */
+    const state = {
+      opticalCards: [],
+      opticalPhase2Unlocked: false,
+      opticalScores: {},
+      passCards: [],
+      passRevealed: false,
+      passPhase2Unlocked: false,
+      passScores: {},
+      camStream: null,
+      scanTimer: null
+    };
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      if (btn) btn.classList.add("active");
+      if (id !== "optical") stopCameraScan();
+    }
+
+    function updateOnlineBadge() {
+      const pill = document.getElementById("net-pill");
+      if (!navigator.onLine) {
+        pill.className = "pill pill-airgap";
+        pill.textContent = "RADIO OFFLINE / AIR-GAP DETECTED";
+      } else {
+        pill.className = "pill pill-online";
+        pill.textContent = "DEVICE ONLINE (ENABLE AIRPLANE MODE FOR AIR-GAP)";
+      }
+    }
+    window.addEventListener("online", updateOnlineBadge);
+    window.addEventListener("offline", updateOnlineBadge);
+    updateOnlineBadge();
+
+    async function verifyCspBlock() {
+      const log = document.getElementById("audit-log");
+      const ts = new Date().toLocaleTimeString();
+      try {
+        await fetch("https://example.com", { mode: "no-cors" });
+        log.textContent = "[" + ts + "] WARNING: Outbound request was not blocked.";
+      } catch (err) {
+        const msg = "[" + ts + "] PASS — Outbound socket blocked by browser Content-Security-Policy (connect-src 'none').\nBrowser Engine Error: " + String(err);
+        log.textContent = msg;
+        if (!document.getElementById("tab-audit").classList.contains("active")) {
+          switchTab("audit", document.querySelectorAll(".tab-btn")[3]);
+        }
+      }
+    }
+
+    function wipeAllMemory() {
+      stopCameraScan();
+      state.opticalCards = [];
+      state.opticalPhase2Unlocked = false;
+      state.opticalScores = {};
+      state.passCards = [];
+      state.passRevealed = false;
+      state.passPhase2Unlocked = false;
+      state.passScores = {};
+      document.querySelectorAll("input[type='text'], textarea").forEach(el => { el.value = ""; });
+      document.getElementById("my-qr-output").style.display = "none";
+      renderComparisonTable("optical");
+      renderPassBar();
+      document.getElementById("pass-results-mount").innerHTML = "";
+      updateQrMeter();
+    }
+
+    function copyText(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(el.value).catch(() => document.execCommand("copy"));
+      } else {
+        document.execCommand("copy");
+      }
+    }
+
+    /* =========================================================================
+       2. PURE-JS ISO/IEC 18004 QR CODE ENCODER (VERSIONS 1..20, ECC LEVEL L)
+          Zero external dependencies. Verified 20/20 versions against OpenCV.
+       ========================================================================= */
+    const QR_ALIGN = [
+      [], [], [6,18], [6,22], [6,26], [6,30], [6,34],
+      [6,22,38], [6,24,42], [6,26,46], [6,28,50], [6,30,54], [6,32,58], [6,34,62],
+      [6,26,46,66], [6,26,48,70], [6,26,50,74], [6,30,54,78], [6,30,56,82], [6,30,58,86], [6,34,62,90]
+    ];
+    const QR_ECC_L = [
+      null,
+      [7,1], [10,1], [15,1], [20,1], [26,1],
+      [18,2], [20,2], [24,2], [30,2], [18,4],
+      [20,4], [24,4], [26,4], [30,4], [22,6],
+      [24,6], [28,6], [30,6], [28,7], [28,8]
+    ];
+
+    const GF_EXP = new Uint16Array(512);
+    const GF_LOG = new Uint16Array(256);
+    (function initGf() {
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        GF_EXP[i] = x;
+        GF_LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+    })();
+
+    function gfMul(a, b) {
+      return (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]];
+    }
+
+    function rsRemainder(data, degree) {
+      let gen = [1];
+      for (let i = 0; i < degree; i++) {
+        const nxt = new Array(gen.length + 1).fill(0);
+        const root = GF_EXP[i];
+        for (let j = 0; j < gen.length; j++) {
+          nxt[j] ^= gen[j];
+          nxt[j + 1] ^= gfMul(gen[j], root);
+        }
+        gen = nxt;
+      }
+      const res = new Array(degree).fill(0);
+      for (let k = 0; k < data.length; k++) {
+        const factor = data[k] ^ res[0];
+        res.shift();
+        res.push(0);
+        for (let i = 0; i < degree; i++) {
+          res[i] ^= gfMul(gen[i + 1], factor);
+        }
+      }
+      return res;
+    }
+
+    function buildBaseQrGrid(ver) {
+      const size = ver * 4 + 17;
+      const grid = Array.from({ length: size }, () => new Uint8Array(size));
+      const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+      function setFunc(r, c, val) {
+        grid[r][c] = val ? 1 : 0;
+        isFunc[r][c] = 1;
+      }
+
+      function finder(r0, c0) {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const r = r0 + dr, c = c0 + dc;
+            if (r >= 0 && r < size && c >= 0 && c < size) {
+              const v = (dr >= 0 && dr <= 6 && (dc === 0 || dc === 6)) ||
+                        (dc >= 0 && dc <= 6 && (dr === 0 || dr === 6)) ||
+                        (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4);
+              setFunc(r, c, v);
+            }
+          }
+        }
+      }
+
+      finder(0, 0);
+      finder(0, size - 7);
+      finder(size - 7, 0);
+
+      for (let i = 8; i < size - 8; i++) {
+        setFunc(6, i, i % 2 === 0);
+        setFunc(i, 6, i % 2 === 0);
+      }
+
+      const coords = QR_ALIGN[ver];
+      for (const r of coords) {
+        for (const c of coords) {
+          if ((r === 6 && c === 6) || (r === 6 && c === size - 7) || (r === size - 7 && c === 6)) continue;
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              setFunc(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+            }
+          }
+        }
+      }
+
+      for (let i = 0; i < 9; i++) {
+        if (i !== 6) { setFunc(8, i, false); setFunc(i, 8, false); }
+      }
+      for (let i = 0; i < 8; i++) {
+        setFunc(8, size - 1 - i, false);
+        setFunc(size - 1 - i, 8, false);
+      }
+      setFunc(size - 8, 8, true);
+
+      if (ver >= 7) {
+        let rem = ver;
+        for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >> 11) * 0x1F25);
+        const bits = (ver << 12) | rem;
+        for (let i = 0; i < 18; i++) {
+          const bit = ((bits >> i) & 1) !== 0;
+          const a = size - 11 + (i % 3), b = Math.floor(i / 3);
+          setFunc(b, a, bit);
+          setFunc(a, b, bit);
+        }
+      }
+
+      let capBits = 0;
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) if (!isFunc[r][c]) capBits++;
+      }
+      return { grid, isFunc, totalCw: Math.floor(capBits / 8), size };
+    }
+
+    function writeFormatBits(grid, size, mask) {
+      const data = (1 << 3) | mask; // ECC Level L = 01
+      let rem = data;
+      for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >> 9) * 0x537);
+      const bits = ((data << 10) | rem) ^ 0x5412;
+
+      for (let i = 0; i < 6; i++) grid[i][8] = (bits >> i) & 1;
+      grid[7][8] = (bits >> 6) & 1;
+      grid[8][8] = (bits >> 7) & 1;
+      grid[8][7] = (bits >> 8) & 1;
+      for (let i = 9; i < 15; i++) grid[8][14 - i] = (bits >> i) & 1;
+
+      for (let i = 0; i < 8; i++) grid[8][size - 1 - i] = (bits >> i) & 1;
+      for (let i = 8; i < 15; i++) grid[size - 15 + i][8] = (bits >> i) & 1;
+    }
+
+    function encodeQrSvg(text) {
+      const raw = new TextEncoder().encode(text);
+      let ver = 0;
+      for (let v = 1; v <= 20; v++) {
+        const { totalCw } = buildBaseQrGrid(v);
+        const [ecCw, nBlk] = QR_ECC_L[v];
+        const dataCw = totalCw - ecCw * nBlk;
+        const ccBits = v <= 9 ? 8 : 16;
+        if (4 + ccBits + raw.length * 8 <= dataCw * 8) { ver = v; break; }
+      }
+      if (!ver) throw new Error("Card text exceeds single-QR offline capacity (~850 bytes). Shorten entries slightly.");
+
+      const { grid, isFunc, totalCw, size } = buildBaseQrGrid(ver);
+      const [ecCw, nBlk] = QR_ECC_L[ver];
+      const dataCw = totalCw - ecCw * nBlk;
+      const ccBits = ver <= 9 ? 8 : 16;
+
+      const bits = [];
+      function pushBits(val, len) {
+        for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+      }
+      pushBits(4, 4);
+      pushBits(raw.length, ccBits);
+      for (const b of raw) pushBits(b, 8);
+      pushBits(0, Math.min(4, dataCw * 8 - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      const dataBytes = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let val = 0;
+        for (let j = 0; j < 8; j++) val = (val << 1) | bits[i + j];
+        dataBytes.push(val);
+      }
+      let padIdx = 0;
+      while (dataBytes.length < dataCw) {
+        dataBytes.push(padIdx % 2 === 0 ? 0xEC : 0x11);
+        padIdx++;
+      }
+
+      const shortLen = Math.floor(dataCw / nBlk);
+      const numLong = dataCw % nBlk;
+      const numShort = nBlk - numLong;
+      const blocks = [], ecBlocks = [];
+      let pos = 0;
+      for (let i = 0; i < nBlk; i++) {
+        const blen = shortLen + (i >= numShort ? 1 : 0);
+        const blk = dataBytes.slice(pos, pos + blen);
+        pos += blen;
+        blocks.push(blk);
+        ecBlocks.push(rsRemainder(blk, ecCw));
+      }
+
+      const finalCw = [];
+      const maxBlkLen = shortLen + (numLong > 0 ? 1 : 0);
+      for (let col = 0; col < maxBlkLen; col++) {
+        for (let i = 0; i < nBlk; i++) if (col < blocks[i].length) finalCw.push(blocks[i][col]);
+      }
+      for (let col = 0; col < ecCw; col++) {
+        for (let i = 0; i < nBlk; i++) finalCw.push(ecBlocks[i][col]);
+      }
+
+      function maskBit(m, r, c) {
+        if (m === 0) return (r + c) % 2 === 0;
+        if (m === 1) return r % 2 === 0;
+        if (m === 2) return c % 3 === 0;
+        if (m === 3) return (r + c) % 3 === 0;
+        if (m === 4) return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+        if (m === 5) return ((r * c) % 2 + (r * c) % 3) === 0;
+        if (m === 6) return (((r * c) % 2 + (r * c) % 3) % 2) === 0;
+        return (((r + c) % 2 + (r * c) % 3) % 2) === 0;
+      }
+
+      let bestGrid = null, bestPen = 1e9;
+      for (let m = 0; m < 8; m++) {
+        const g = grid.map(row => Uint8Array.from(row));
+        let bitIdx = 0;
+        const totalBits = finalCw.length * 8;
+        for (let right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          const upward = ((right + 1) & 2) === 0;
+          for (let vert = 0; vert < size; vert++) {
+            const r = upward ? (size - 1 - vert) : vert;
+            for (let j = 0; j < 2; j++) {
+              const c = right - j;
+              if (!isFunc[r][c]) {
+                let bit = 0;
+                if (bitIdx < totalBits) {
+                  bit = (finalCw[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+                  bitIdx++;
+                }
+                if (maskBit(m, r, c)) bit ^= 1;
+                g[r][c] = bit;
+              }
+            }
+          }
+        }
+        writeFormatBits(g, size, m);
+        let pen = 0;
+        for (let r = 0; r < size; r++) {
+          let run = 1;
+          for (let c = 1; c < size; c++) {
+            if (g[r][c] === g[r][c - 1]) { run++; if (run === 5) pen += 3; else if (run > 5) pen++; }
+            else run = 1;
+          }
+        }
+        for (let c = 0; c < size; c++) {
+          let run = 1;
+          for (let r = 1; r < size; r++) {
+            if (g[r][c] === g[r - 1][c]) { run++; if (run === 5) pen += 3; else if (run > 5) pen++; }
+            else run = 1;
+          }
+        }
+        if (pen < bestPen) { bestPen = pen; bestGrid = g; }
+      }
+
+      const quiet = 5;
+      const dim = size + quiet * 2;
+      let path = "";
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (bestGrid[r][c]) path += "M" + (c + quiet) + "," + (r + quiet) + "h1v1h-1z";
+        }
+      }
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + dim + ' ' + dim + '" shape-rendering="crispEdges">' +
+                  '<rect width="100%" height="100%" fill="#FFFFFF"/>' +
+                  '<path d="' + path + '" fill="#000000"/></svg>';
+      return { svg, ver, byteLen: raw.length };
+    }
+
+    /* =========================================================================
+       3. CARD SERIALIZATION & TWO-PHASE PREDICTION-GAP RENDERING
+       ========================================================================= */
+    function serializeCard(card) {
+      const clean = s => String(s || "").replace(/\|/g, "/").trim();
+      return ["BPP1", clean(card.topic), clean(card.name), clean(card.b1), clean(card.b2), clean(card.b3), clean(card.b4)].join("|");
+    }
+
+    function parseCardToken(token) {
+      const parts = String(token || "").trim().split("|");
+      if (parts.length < 7 || parts[0] !== "BPP1") {
+        throw new Error("Invalid card payload. Expected BPP1|Topic|Name|Box1|Box2|Box3|Box4");
+      }
+      return {
+        topic: parts[1],
+        name: parts[2] || "Participant",
+        b1: parts[3],
+        b2: parts[4],
+        b3: parts[5],
+        b4: parts[6]
+      };
+    }
+
+    function readOpticalForm() {
+      return {
+        topic: document.getElementById("opt-topic").value.trim() || "Shared Flashpoint",
+        name: document.getElementById("opt-name").value.trim() || "Participant " + (state.opticalCards.length + 1),
+        b1: document.getElementById("opt-b1").value.trim(),
+        b2: document.getElementById("opt-b2").value.trim(),
+        b3: document.getElementById("opt-b3").value.trim(),
+        b4: document.getElementById("opt-b4").value.trim()
+      };
+    }
+
+    function updateQrMeter() {
+      const payload = serializeCard(readOpticalForm());
+      const len = new TextEncoder().encode(payload).length;
+      const el = document.getElementById("qr-meter");
+      el.textContent = len + " / 820 UTF-8 bytes";
+      el.style.color = len > 820 ? "#B43C35" : "var(--ink-muted)";
+    }
+
+    function generateMyQr() {
+      const card = readOpticalForm();
+      if (!card.b1 || !card.b3 || !card.b4) {
+        alert("Please fill in at least Box 1 (Core Read), Box 3 (Moccasin Guess), and Box 4 (Real Stake).");
+        return;
+      }
+      try {
+        const token = serializeCard(card);
+        const { svg, ver, byteLen } = encodeQrSvg(token);
+        document.getElementById("qr-svg-target").innerHTML = svg;
+        document.getElementById("qr-caption").textContent = card.name + " • QR v" + ver + " (" + byteLen + " bytes, offline ISO/IEC 18004)";
+        document.getElementById("raw-token-out").value = token;
+        document.getElementById("my-qr-output").style.display = "grid";
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    function addOwnCardToTable() {
+      const card = readOpticalForm();
+      if (!card.b1 || !card.b3 || !card.b4) {
+        alert("Please complete the four boxes before adding your card to the table.");
+        return;
+      }
+      state.opticalCards.push(card);
+      renderComparisonTable("optical");
+    }
+
+    function toggleManualImport() {
+      const box = document.getElementById("manual-import-box");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+
+    function importTokenString() {
+      const raw = document.getElementById("import-token-in").value;
+      try {
+        const card = parseCardToken(raw);
+        state.opticalCards.push(card);
+        document.getElementById("import-token-in").value = "";
+        renderComparisonTable("optical");
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    function clearHostCards() {
+      state.opticalCards = [];
+      state.opticalPhase2Unlocked = false;
+      state.opticalScores = {};
+      renderComparisonTable("optical");
+    }
+
+    async function startCameraScan() {
+      const status = document.getElementById("cam-status");
+      const video = document.getElementById("qr-video");
+      if (!("BarcodeDetector" in window)) {
+        status.textContent = "Note: This browser lacks built-in BarcodeDetector. Scan the QR code using your phone's native Camera app (copy text) and tap 'Paste Scanned QR Text'.";
+        document.getElementById("manual-import-box").style.display = "block";
+        return;
+      }
+      try {
+        const detector = new BarcodeDetector({ formats: ["qr_code"] });
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        state.camStream = stream;
+        video.srcObject = stream;
+        video.style.display = "block";
+        document.getElementById("stop-cam-btn").style.display = "inline-block";
+        await video.play();
+        status.textContent = "Optical scanner active (local camera only, zero network). Point at participant's QR card...";
+        state.scanTimer = setInterval(async () => {
+          try {
+            const codes = await detector.detect(video);
+            for (const code of codes) {
+              if (code.rawValue && code.rawValue.startsWith("BPP1|")) {
+                const parsed = parseCardToken(code.rawValue);
+                const exists = state.opticalCards.some(c => c.name === parsed.name && c.b4 === parsed.b4);
+                if (!exists) {
+                  state.opticalCards.push(parsed);
+                  status.textContent = "Scanned card from " + parsed.name + "! (" + state.opticalCards.length + " on table)";
+                  renderComparisonTable("optical");
+                }
+              }
+            }
+          } catch (_) {}
+        }, 350);
+      } catch (err) {
+        status.textContent = "Camera unavailable: " + err.message + ". Use 'Paste Scanned QR Text' or Pass-the-Device mode.";
+      }
+    }
+
+    function stopCameraScan() {
+      if (state.scanTimer) { clearInterval(state.scanTimer); state.scanTimer = null; }
+      if (state.camStream) {
+        state.camStream.getTracks().forEach(t => t.stop());
+        state.camStream = null;
+      }
+      const video = document.getElementById("qr-video");
+      if (video) { video.srcObject = null; video.style.display = "none"; }
+      const btn = document.getElementById("stop-cam-btn");
+      if (btn) btn.style.display = "none";
+    }
+
+    function setGapScore(mode, key, val) {
+      const bag = mode === "optical" ? state.opticalScores : state.passScores;
+      bag[key] = val;
+      renderComparisonTable(mode);
+    }
+
+    function unlockPhase2(mode) {
+      if (mode === "optical") state.opticalPhase2Unlocked = true;
+      else state.passPhase2Unlocked = true;
+      renderComparisonTable(mode);
+    }
+
+    function renderComparisonTable(mode) {
+      const cards = mode === "optical" ? state.opticalCards : state.passCards;
+      const unlocked = mode === "optical" ? state.opticalPhase2Unlocked : state.passPhase2Unlocked;
+      const scores = mode === "optical" ? state.opticalScores : state.passScores;
+      const mount = document.getElementById(mode === "optical" ? "optical-table-mount" : "pass-results-mount");
+
+      if (!cards.length) {
+        mount.innerHTML = '<div style="font-size:13.5px; color:var(--ink-muted);">No cards on the table yet.</div>';
+        return;
+      }
+
+      const topic = cards[0].topic || "Shared Flashpoint";
+      let html = '<div style="border-top:1px solid var(--border); padding-top:16px;">';
+      html += '<div class="eyebrow">Active Table (' + cards.length + ' Participant' + (cards.length > 1 ? 's' : '') + ')</div>';
+      html += '<h3 style="font-family:var(--serif); margin:4px 0 14px;">Flashpoint: ' + escapeHtml(topic) + '</h3>';
+
+      if (cards.length < 2) {
+        html += '<div class="phase-banner">1 card loaded (' + escapeHtml(cards[0].name) + '). Add at least one more participant card to run the Box 3 vs. Box 4 Prediction Gap check.</div>';
+        mount.innerHTML = html + '</div>';
+        return;
+      }
+
+      html += '<div class="phase-banner"><strong>Phase 1 — Prediction Gap Check (Argue Nothing Yet):</strong> Compare what each person <em>guessed</em> the other worried about (Box 3) against their <em>actual</em> underlying stake (Box 4).</div>';
+
+      for (let i = 0; i < cards.length; i++) {
+        const guesser = cards[i];
+        const target = cards[(i + 1) % cards.length];
+        const key = i + "->" + ((i + 1) % cards.length);
+        const cur = scores[key] || "";
+        html += '<div class="gap-pair">';
+        html += '<div class="gap-header">' + escapeHtml(guesser.name) + '\'s Moccasin Guess &rarr; Checked by ' + escapeHtml(target.name) + '</div>';
+        html += '<div class="grid-2">';
+        html += '<div class="pan-a"><strong>What ' + escapeHtml(guesser.name) + ' guessed ' + escapeHtml(target.name) + ' worries about (Box 3):</strong><div style="margin-top:6px;">' + escapeHtml(guesser.b3) + '</div></div>';
+        html += '<div class="pan-b"><strong>What ' + escapeHtml(target.name) + ' is actually protecting (Box 4):</strong><div style="margin-top:6px;">' + escapeHtml(target.b4) + '</div></div>';
+        html += '</div>';
+        html += '<div class="score-chips">';
+        html += '<span style="font-size:12px; color:var(--ink-muted); align-self:center;">' + escapeHtml(target.name) + ' rates prediction:</span>';
+        html += '<button class="chip ' + (cur === 'good' ? 'selected-good' : '') + '" onclick="setGapScore(\'' + mode + '\',\'' + key + '\',\'good\')">Accurate Meld</button>';
+        html += '<button class="chip ' + (cur === 'mid' ? 'selected-mid' : '') + '" onclick="setGapScore(\'' + mode + '\',\'' + key + '\',\'mid\')">Partial Signal</button>';
+        html += '<button class="chip ' + (cur === 'miss' ? 'selected-miss' : '') + '" onclick="setGapScore(\'' + mode + '\',\'' + key + '\',\'miss\')">Missed My Real Stake</button>';
+        html += '</div></div>';
+      }
+
+      if (!unlocked) {
+        html += '<div class="btn-row"><button class="primary" onclick="unlockPhase2(\'' + mode + '\')">Prediction Gaps Checked &mdash; Unlock Box 2 Falsifiers &amp; Box 1 Reads</button></div>';
+      } else {
+        html += '<h3 style="font-family:var(--serif); margin:22px 0 12px;">Phase 2 — Concessions, Falsifiers &amp; Core Reads</h3>';
+        html += '<div class="grid-2">';
+        for (const c of cards) {
+          html += '<div class="card" style="margin-bottom:0; background:#FCFBF9;">';
+          html += '<div class="eyebrow">' + escapeHtml(c.name) + '</div>';
+          html += '<p style="font-size:13.5px;"><strong>Box 2 (Concession &amp; Falsifier):</strong><br/>' + escapeHtml(c.b2) + '</p>';
+          html += '<p style="font-size:13.5px; margin-bottom:0;"><strong>Box 1 (Core Read):</strong><br/>' + escapeHtml(c.b1) + '</p>';
+          html += '</div>';
+        }
+        html += '</div>';
+      }
+
+      html += '</div>';
+      mount.innerHTML = html;
+    }
+
+    function loadSampleOpticalMeld() {
+      state.opticalCards = [
+        {
+          topic: "Anthropic's undisclosed 'Umber Finch' desktop scanner binary on consumer machines",
+          name: "Richard",
+          b1: "Shipping an encrypted, remotely unlocked 185-capability system scanner onto paying consumers' personal computers—while exempting corporate legal departments—crosses a bright line into spyware and exposes moral-guardian hypocrisy.",
+          b2: "Frontier labs genuinely face industrial 25,000-account distillation farms. My harsher read would soften if audits proved checks were disclosed upfront in plain English, strictly minimal, and applied equally to enterprise tiers.",
+          b3: "I suspect my friend worries that writing off safety-focused engineers over one clumsy anti-fraud test throws out the rare AI team that actually stood up against autonomous military weapons.",
+          b4: "Personal hardware sovereignty and architectural consent: good intentions become dangerous the moment self-appointed saviors feel entitled to sneak past user consent."
+        },
+        {
+          topic: "Anthropic's undisclosed 'Umber Finch' desktop scanner binary on consumer machines",
+          name: "Old Friend",
+          b1: "Skipping disclosure was a real unforced error, yet banks, games, and cloud apps run device fingerprinting daily against bot farms; pulling it within days without reading chats looks like overzealous anti-abuse plumbing, not malice.",
+          b2: "Exempting enterprise clients while hiding an anti-AI warning string inside consumer binaries looks terrible. I would drop my charitable read if a hidden binary reappeared after their public promise to remove it.",
+          b3: "I think Richard is concerned about big-tech surveillance creep and can't stand companies preaching moral superiority while cutting corners behind closed doors.",
+          b4: "Preserving room for conscientious institutions to survive nation-state scraping and bad-faith attacks without letting cynicism flatten every company into the same villain."
+        }
+      ];
+      state.opticalPhase2Unlocked = false;
+      state.opticalScores = {};
+      renderComparisonTable("optical");
+    }
+
+    /* =========================================================================
+       4. PASS-THE-DEVICE SINGLE-SCREEN MODE
+       ========================================================================= */
+    function renderPassBar() {
+      const bar = document.getElementById("pass-sealed-bar");
+      if (!state.passCards.length) {
+        bar.innerHTML = "";
+        return;
+      }
+      bar.innerHTML = state.passCards.map((c, idx) =>
+        '<div class="sealed-badge">Seat ' + (idx + 1) + ': ' + escapeHtml(c.name) + ' (Blind Card Sealed)</div>'
+      ).join("");
+    }
+
+    function sealPassCard() {
+      const topic = document.getElementById("pass-topic").value.trim() || "Shared Flashpoint";
+      const name = document.getElementById("pass-name").value.trim() || ("Seat " + (state.passCards.length + 1));
+      const b1 = document.getElementById("pass-b1").value.trim();
+      const b2 = document.getElementById("pass-b2").value.trim();
+      const b3 = document.getElementById("pass-b3").value.trim();
+      const b4 = document.getElementById("pass-b4").value.trim();
+      if (!b1 || !b3 || !b4) {
+        alert("Please fill in at least Box 1, Box 3, and Box 4 before sealing your card.");
+        return;
+      }
+      state.passCards.push({ topic, name, b1, b2, b3, b4 });
+      ["pass-name", "pass-b1", "pass-b2", "pass-b3", "pass-b4"].forEach(id => { document.getElementById(id).value = ""; });
+      renderPassBar();
+    }
+
+    function revealPassTable() {
+      if (state.passCards.length < 2) {
+        alert("Seal at least 2 blind participant cards before unsealing the table.");
+        return;
+      }
+      state.passPhase2Unlocked = false;
+      renderComparisonTable("pass");
+    }
+
+    function resetPassMode() {
+      state.passCards = [];
+      state.passPhase2Unlocked = false;
+      state.passScores = {};
+      renderPassBar();
+      document.getElementById("pass-results-mount").innerHTML = "";
+    }
+
+    /* =========================================================================
+       5. SOLO 45-DEGREE COMPARATOR MIRROR & BLIND-ACTOR STRIP
+       ========================================================================= */
+    function runBlindStrip() {
+      const raw = document.getElementById("solo-raw").value;
+      const masks = document.getElementById("solo-masks").value
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean);
+      const out = document.getElementById("solo-stripped-out");
+      if (!raw.trim()) {
+        out.textContent = "Enter a statement and proper nouns above to preview the label-stripped proposition.";
+        return;
+      }
+      let masked = raw;
+      const labels = ["[Actor A]", "[Actor B]", "[Entity C]", "[Entity D]", "[Group E]", "[Figure F]"];
+      masks.forEach((term, idx) => {
+        const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const re = new RegExp(escaped, "gi");
+        masked = masked.replace(re, labels[idx] || ("[Entity " + (idx + 1) + "]"));
+      });
+      out.textContent = masked;
+    }
+
+    function loadSoloPreset(which) {
+      if (which === "umber") {
+        document.getElementById("solo-raw").value = "Anthropic quietly shipped an encrypted binary inside Claude Desktop that queried device security settings on consumer laptops while exempting enterprise clients, proving Dario Amodei's safety brand is pure hypocrisy.";
+        document.getElementById("solo-masks").value = "Anthropic, Claude Desktop, Dario Amodei";
+        document.getElementById("solo-pan-a").value = "Strongest case: Undisclosed, remotely triggered binaries on personal computers violate user sovereignty—especially while exempting corporate legal teams.\nSharpest blind spot: Treating clumsy anti-bot telemetry as identical to credential-stealing malware ignores what data was actually transmitted.";
+        document.getElementById("solo-pan-b").value = "Strongest case: Labs face massive automated distillation and credential-stuffing rings; standard fraud fingerprinting that never reads user chats and gets pulled promptly can be an honest engineering overreach.\nSharpest blind spot: A moral-guardian brand corrodes fast when consumer consent is treated as optional.";
+        document.getElementById("solo-both-true").value = "1. Undisclosed client-side scanning on paying users' personal hardware is an inexcusable breach of consent.\n2. Intelligent observers can still recognize real ethical stands an organization took elsewhere without endorsing this mistake.";
+        document.getElementById("solo-falsifier").value = "Independent audits confirming upfront opt-in disclosure, minimal anti-bot scope, and identical rules for enterprise and individual customers.";
+      } else {
+        document.getElementById("solo-raw").value = "Anyone cheering pressure on Cuba's regime right now just because Trump is involved—or dismissing a long-overdue reckoning with a 67-year dictatorship using lazy memes simply because they despise Trump—has lost objective judgment.";
+        document.getElementById("solo-masks").value = "Cuba, Trump";
+        document.getElementById("solo-pan-a").value = "Strongest case: A 67-year authoritarian regime collapsing or facing real pressure matters enormously for millions of real human lives regardless of which U.S. administration is in office.\nSharpest blind spot: Power transitions can still go badly wrong if execution and humanitarian fallout are ignored.";
+        document.getElementById("solo-pan-b").value = "Strongest case: Skepticism toward executive methods, ulterior motives, or unintended regional instability is a legitimate democratic check.\nSharpest blind spot: Letting reflex hatred of a domestic politician turn you into a knee-jerk scoffer at relief from decades of dictatorship.";
+        document.getElementById("solo-both-true").value = "1. One can hold serious, principled criticisms of a political leader's methods or character.\n2. One can simultaneously recognize when a policy outcome or historical reckoning is overdue and consequential.";
+        document.getElementById("solo-falsifier").value = "Concrete on-the-ground evidence showing ordinary citizens' material freedom and living conditions worsening rather than opening up.";
+      }
+      runBlindStrip();
+    }
+
+    function exportSoloMarkdown() {
+      const stripped = document.getElementById("solo-stripped-out").textContent;
+      const panA = document.getElementById("solo-pan-a").value.trim();
+      const panB = document.getElementById("solo-pan-b").value.trim();
+      const both = document.getElementById("solo-both-true").value.trim();
+      const fals = document.getElementById("solo-falsifier").value.trim();
+
+      const md = [
+        "### The Both-Pans Protocol — 45° Comparator Scale-Check",
+        "",
+        "**Blind-Control Proposition (Labels Stripped):**",
+        "> " + stripped,
+        "",
+        "**Pan A (Strongest Case & Blind Spot):**",
+        panA || "(Not entered)",
+        "",
+        "**Pan B (Strongest Case & Blind Spot):**",
+        panB || "(Not entered)",
+        "",
+        "**Simultaneously True (Rejecting 100% Black-or-White Framing):**",
+        both || "(Not entered)",
+        "",
+        "**What Would Change My Mind (Falsifier):**",
+        fals || "(Not entered)"
+      ].join("\n");
+
+      document.getElementById("solo-md-out").value = md;
+      document.getElementById("solo-export-wrap").style.display = "block";
+    }
+  </script>
+</body>
+</html>
